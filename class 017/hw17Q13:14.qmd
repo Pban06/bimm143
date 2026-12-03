@@ -1,0 +1,103 @@
+---
+title: "HW 17 Q13/14"
+author: "Pooja Banerjee A18212262"
+format: pdf
+editor: visual
+---
+
+## Q13: Sample Size and Median Expression
+
+
+```{r}
+url <- "https://bioboot.github.io/bggn213_W19/class-material/rs8067378_ENSG00000172057.6.txt"
+
+data <- read.table(url, header = TRUE)
+
+summary(data)
+head(data)
+```
+Sample size for each genotype
+
+```{r}
+colnames(data)
+dim(data)
+```
+
+```{r}
+table(data$geno)
+nrow(data)
+```
+
+```{r}
+bp <-  boxplot(exp ~ geno, data = data)
+```
+```{r}
+bp
+```
+
+
+Median expression levels of each genotype
+
+```{r}
+bp$names
+bp$stats[3,]
+```
+
+
+```{r}
+data.frame(
+  Genotype = bp$names,
+  Sample_Size = bp$n,
+  Median_Expression = bp$stats[3, ]
+)
+```
+
+```{r}
+median(data$exp[data$geno == "A/A"])
+
+median(data$exp[data$geno == "A/G"])
+
+median(data$exp[data$geno == "G/G"])
+```
+
+
+## Q14 generating a boxplot
+
+```{r}
+library(ggplot2)
+
+
+boxplot(exp ~ geno,
+        data = data,
+        notch = TRUE,
+        col = c("#F8766D", "#00BA38", "#619CFF"),
+        xlab = "Genotype",
+        ylab = "Expression")
+```
+
+
+
+```{r}
+
+ggplot(data, aes(x = geno, y = exp, fill = geno)) +
+  geom_boxplot(notch = TRUE,
+               outlier.shape = NA) +
+  geom_jitter(width = 0.2,
+              height = 0,
+              alpha = 0.35,
+              size = 2.5) +
+  labs(x = "Genotype", y = "Expression") +
+  theme_gray(base_size = 16) +
+  theme(legend.position = "none")
+```
+
+based on the boxplot, individuals with the A/A genotype have the highest median ORMDL3 expression levels, while individuals with the G/G genotype have the lowest median expression level. Individuals with the heterozygous A/G genotype have an intermediate median expression level. this suggests that as the number of G alleles increases, ORMDL3 expression decreases. which shows a negative correlation between indiviudlas carrying more G alleles and ORMDL3 gene expression. s8067378 SNP appears to influence this correlation. however we canot assume anything directlt based off this trens as association alone does not establish causation.
+
+
+
+
+
+
+
+
+
