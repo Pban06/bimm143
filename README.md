@@ -16,6 +16,5 @@ My classwork from [BIMM 143 at UCSD](https://bioboot.github.io/bimm143_F26/)
 - Class 16: [Analyzing sequencing data in the cloud]()
 - Class 17: [Genome informatics (online class)]()
 - Class 19: [Mini Project: Investigating Pertussis Resurgence](pertussiproject/pertussiproject)
-- Class 21: [Bonus: Mini Project Cancer Mutation Analysis]()
 
 
