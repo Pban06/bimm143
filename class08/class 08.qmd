@@ -1,0 +1,249 @@
+---
+title: "class 08"
+author: "Pooja Banerjee"
+format: pdf
+editor: visual
+---
+
+## 1 Preparing Data
+
+```{r}
+#setwd("/Users/poojaban/Desktop/BIMM 143")
+#getwd()
+fna.data <- "WisconsinCancer.csv"
+wisc.df <- read.csv(fna.data, row.names=1)
+#wisc.df
+```
+```{r}
+wisc.data <- wisc.df[,-1]
+#wisc.data
+```
+
+```{r}
+diagnosis <- as.factor(wisc.df$diagnosis)
+```
+
+## 1 Exploratory data analysis
+
+Q1. How many observations are in this dataset?
+569
+```{r}
+nrow(wisc.df)
+```
+
+Q2. How many of the observations have a malignant diagnosis?
+
+212 have a malignant diagnosis
+```{r}
+library(dplyr)
+#filter(wisc.df, diagnosis == "M")
+diagnoseM <- filter(wisc.df, diagnosis == "M")
+#diagnoseM
+nrow(diagnoseM)
+```
+
+Q3. How many variables/features in the data are suffixed with _mean?
+10 variables
+
+```{r}
+wisc.data %>% select(ends_with("_mean")) %>% ncol()
+```
+
+## 3 Principal component analysis 
+Performing PCA
+```{r}
+colMeans(wisc.data)
+apply(wisc.data,2,sd)
+```
+
+```{r}
+wisc.pr <- prcomp(wisc.data, scale = TRUE)
+summary(wisc.pr)
+```
+
+Q4. From your results, what proportion of the original variance is captured by the first principal component (PC1)?
+
+98.2% of the original variance is shown in PC1
+
+Q5. How many principal components (PCs) are required to describe at least 70% of the original variance in the data?
+
+1 PC is required to explain at least 70% 
+
+Q6. How many principal components (PCs) are required to describe at least 90% of the original variance in the data?
+
+1 PC is required to explain at least 90% 
+
+```{r}
+biplot(wisc.pr)
+```
+Q7. What stands out to you about this plot? Is it easy or difficult to understand? Why?
+
+This is a messy plot and it is extremely difficuly to undertsand 
+
+```{r}
+library(ggplot2)
+
+ggplot(wisc.pr$x) +
+  aes(PC1, PC2, col = diagnosis) +
+  geom_point()
+```
+Q8. Generate a similar plot for principal components 1 and 3. What do you notice about these plots?
+
+PC1 vs PC 3
+
+```{r}
+ggplot(wisc.pr$x) +
+  aes(PC1, PC3, col = diagnosis) +
+  geom_point()
+```
+
+Variance 
+```{r}
+pr.var <- wisc.pr$sdev^2
+head(pr.var)
+```
+
+```{r}
+pve <- wisc.pr$sdev^2/sum(wisc.pr$sdev^2)
+pve
+
+plot(c(1,pve), xlab = "Principal Component", 
+     ylab = "Proportion of Variance Explained", 
+     ylim = c(0, 1), type = "o")
+```
+
+```{r}
+barplot(pve, ylab = "Percent of Variance Explained",
+     names.arg=paste0("PC",1:length(pve)), las=2, axes = FALSE)
+axis(2, at=pve, labels=round(pve,2)*100 )
+```
+
+```{r}
+#install.packages("factoextra")
+library(factoextra)
+fviz_eig(wisc.pr, addlabels = TRUE)
+```
+
+Q9. For the first principal component, what is the component of the loading vector (i.e. wisc.pr$rotation[,1]) for the feature concave.points_mean? This tells us how much this original feature contributes to the first PC. Are there any features with larger contributions than this one?
+
+The loading value for concave.points_mean indicates its contribution to PC1. Features with larger absolute loading values contribute more strongly to PC1, regardless of whether their loadings are positive or negative.
+
+```{r}
+wisc.pr$rotation["concave.points_mean",1]
+sort(abs(wisc.pr$rotation[,1]), decreasing = TRUE)
+```
+
+## 4 Hierarchal clustering
+
+```{r}
+data.scaled <- scale(wisc.data)
+data.dist <- dist(data.scaled)
+wisc.hclust <- hclust(data.dist, method = "complete")
+```
+
+Q10. Using the `plot()` and `abline()` functions, what is the height at which the clustering model has 4 clusters?
+
+```{r}
+plot(wisc.hclust)
+abline(h = 20, col = "red", lty = 2)
+```
+
+```{r}
+wisc.hclust.clusters <- cutree(wisc.hclust, k=2)
+table(wisc.hclust.clusters, diagnosis)
+wisc.clusters <- cutree(wisc.hclust, h = 20)
+plot(wisc.hclust)
+rect.hclust(wisc.hclust, k = 2, border = "red")
+```
+
+```{r}
+table(wisc.clusters, diagnosis)
+```
+
+
+Q11. OPTIONAL: Can you find a better cluster vs diagnoses match by cutting into a different number of clusters between 2 and 6? How do you judge the quality of your result in each case?
+
+Increasing the number of clusters from 2 to 6 may improve the separation between malignant and benign diagnoses. I would evaluate clustering quality by comparing each cluster's composition using table() and identifying which solution produces the most homogeneous groups. However, increasing the number of clusters does not necessarily improve clustering quality, so I would prefer the simplest solution that provides good separation.
+
+```{r}
+for (k in 2:6) {
+  clusters <- cutree(wisc.hclust, k =k)
+  cat("\nNumber of clusters:", k, "\n")
+  print(table(clusters, diagnosis))
+}
+```
+
+
+Q12. Which method gives your favorite results for the same data.dist dataset? Explain your reasoning.
+
+I ended up using ward.D2
+
+
+```{r}
+wisc.hclust <- hclust(data.dist, method = "ward.D2")
+plot(wisc.hclust)
+wisc.clusters <- cutree(wisc.hclust, k = 2)
+
+n.pc <- which(cumsum(pve) >= 0.90) [1]
+wisc.pr.hclust <- hclust(
+  dist(wisc.pr$x [,1:n.pc, drop = FALSE]),
+  method = "ward.D2"
+)
+```
+
+
+## 5 Combining methods
+
+```{r}
+grps <- cutree(wisc.pr.hclust, k =2)
+table(grps)
+table(grps, diagnosis)
+```
+```{r}
+ggplot(wisc.pr$x) +
+  aes(PC1, PC2) +
+  geom_point(col = grps)
+```
+
+```{r}
+wisc.pr.hclust <- hclust(dist(wisc.pr$x[,1:7]), method = "ward.D2")
+wisc.pr.hclust.clusters <- cutree(wisc.pr.hclust, k = 2)
+table(wisc.pr.hclust.clusters, diagnosis)
+```
+
+Q13. How well does the newly created hclust model with two clusters separate out the two “M” and “B” diagnoses?
+
+The PCA-based hierarchical clustering model aims to separate malignant (M) and benign (B) samples into two groups. Its performance can be evaluated by checking whether each cluster contains predominantly one diagnosis. Fewer samples assigned to clusters dominated by the opposite diagnosis indicate better separation.
+
+Q14. How well do the hierarchical clustering models you created in the previous sections (i.e. without first doing PCA) do in terms of separating the diagnoses? Again, use the table() function to compare the output of each model (wisc.hclust.clusters and wisc.pr.hclust.clusters) with the vector containing the actual diagnoses.
+I could not figure this part out at all. I'm not sure what coding error caused this. wis.pr.hclust show cleare separation therefore clearer clusters. 
+
+```{r}
+table(wisc.hclust.clusters, diagnosis)
+```
+
+## 6 Sensitivity/ Specificity
+
+Q15. OPTIONAL: Which of your analysis procedures resulted in a clustering model with the best specificity? How about sensitivity?
+
+## Prediction
+
+```{r}
+#url <- "new_samples.csv"
+url <- "https://tinyurl.com/new-samples-CSV"
+new <- read.csv(url)
+npc <- predict(wisc.pr, newdata=new)
+npc
+```
+```{r}
+plot(wisc.pr$x[,1:2], col=grps)
+points(npc[,1], npc[,2], col="blue", pch=16, cex=3)
+text(npc[,1], npc[,2], c(1,2), col="white")
+```
+
+Q16. Which of these new patients should we prioritize for follow up based on your results?
+
+Patient 2 because they fall within the cluster associated with malgnancy. 
+
+
+
