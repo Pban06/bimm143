@@ -1,0 +1,134 @@
+---
+title: "class 15"
+author: "Pooja Banerjee"
+format: pdf
+editor: visual
+---
+## Notes
+Nano is a simple text editor
+some key UNIX commands include:
+
+- pwd: Print working directory (where are we)
+- cd: Change directory (move around)
+- ls: list files in current dir
+- mkdir: make a new dir (new folder)
+- less: pager to display/read txt files (q to exit)
+- rm: ReMove delete
+
+>Q can you list out all pdf files in your downloads?
+
+ls ~/Downloads/*.pdf
+
+> Q Can I create a new dir in my ~/Downloads dir called pdfs
+
+mkdir ~/Downloads/pdfs
+
+>Q Can I move all my Downloads pdf files to my new pdfs dir (i.e tidy up all my pdfs)
+
+mv ~/Downloads/*.pdf ~/Downloads/pdfs/.
+
+Change the permission on our AWS keyfile:
+chmod 400 "/Users/poojaban/Downloads/bimm143_PB.pem" 
+
+save the keyfile to a shell variable $KEY
+KEY="/Users/poojaban/Downloads/bimm143_PB.pem" 
+
+SERVER="ubuntu@ec2-54-71-51-131.us-west-2.compute.amazonaws.com"
+
+connect to remote machine
+ssh -i $KEY $SERVER
+
+##4 Inspect sequences
+
+Q1 What does the star character accomplish in gunzip *.faa.gz command here? Ask Barry, or your class neighbor, if you are not sure!
+
+It is a wild care, matches anything. It allows to work on multiple files at once instead of having to type out each file name individually
+
+
+Q2. How many sequences are in this mouse.1.protein.faa file? Hint: Try using grep to figure this out…
+
+57055
+
+Q3. What happens if you run the above head command without the > mm-first.fa part?
+
+It prints the first 2 protein sequences
+
+
+Q4. What happens if you were to use two ‘>’ symbols (i.e. >> mm-first.fa)?
+
+You can do less mm-first.fa to see the contents of that file (or more mm-first.fa). Type space-bar to move down and ‘q’ to get out of paging mode.
+
+
+## More BLAST jobs
+
+Q5. How would you determine how many sequences are in the mm-second.fa file?
+
+use grep and search for a fasta file
+
+Q6. From reading your results into R how many alignments did we generate statistics for in total?
+
+we generated statistics for a total of 52,447 alignments.
+
+```{r}
+res <- read.delim("mm-second.x.zebrafish.tsv" , header=FALSE)
+
+# Set the colnames
+colnames(res) <- c("qseqid", "sseqid", "pident",
+                   "length", "mismatch", "gapopen",
+                   "qstart", "qend", "sstart",
+                   "send", "evalue", "bitscore")
+```
+
+
+
+Q7. Using the ggplot2 package make a histogram of the bitscore values. What do you notice here? Recall that larger bitscores are better. What are the 6 number summary statistics of these bitscore values?
+
+```{r}
+library(ggplot2)
+
+ggplot(res, aes(x = bitscore)) +
+  geom_histogram(bins = 30, fill = "blue", color = "black") +
+  labs(title = "Distribution of Bitscores",
+       x = "Bitscore",
+       y = "Frequency") +
+  theme_minimal()
+```
+
+
+
+Q8. From a new plot determine if there is a straightforward relationship between percent identity (pident) and bitscore (bitscore) for the alignments we generated (i.e. a plot of pident vs bitscore)?
+
+```{r}
+
+ggplot(res, aes(x = pident, y = bitscore)) +
+  geom_point(color = "black") +
+  labs(title = "Percent Identity vs. Bitscore",
+       x = "Percent Identity (%)",
+       y = "Bitscore") +
+  theme_minimal()
+```
+
+the scatter plot shows no straightforward linear relationship between percent identity and bitscore.Some alignments with lower percent identity have higher bitscores than those with higher percent identity. This is because bitscore depends not only on percent identity but also on alignment length, mismatches, and gaps. Therefore, percent identity alone is not a reliable predictor of bitscore.
+
+
+Q9. Finally, generate the following plot with associated trend line?
+
+```{r}
+ggplot(res, aes(x = pident * length, y = bitscore)) +
+  geom_point(alpha = 0.2) +
+  geom_smooth(method = "lm", color = "red", se = FALSE) +
+  labs(x = "Percent Identity * Alignment Length",
+       y = "Bit Score")
+```
+
+Q10. Can you generate a similar plot with -log(evalue) on the y-axis? Why do we typically work with -log values in this case? Note that an E-value of exactly 0 gives Inf here, so those points will be dropped from your plot.
+
+```{r}
+ggplot(res, aes(x = pident * length, y = -log(evalue))) +
+  geom_point(alpha = 0.2) +
+  geom_smooth(method = "lm", color = "red", se = FALSE) +
+  labs(x = "Percent Identity * Alignment Length",
+       y = "-log(E-value)")
+```
+
+
