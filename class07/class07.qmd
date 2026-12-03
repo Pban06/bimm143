@@ -1,0 +1,406 @@
+---
+title: "class07"
+author: "pooja banerjee A18212262"
+format: pdf
+editor: visual
+---
+
+## Background
+
+Today we will explore some core machine learning methods that are very popular in bioinformatics. These include **clustering** and **dimensionallity reduction**
+
+## K-means
+
+the main function in "base R" from K-means clustering 9is called `kmeans()` before we go too deep lets make up some simple data that we can cluster and know oif we are getting good results or not. to do this we can use `rnorm()`
+
+```{r}
+library(tidyverse)
+rnorm(10)
+hist(rnorm(1000))
+```
+
+Give me 30 points centered at -3 and +3
+
+```{r}
+tmp <- c(rnorm(30, mean = -3), rnorm(30, mean =+3))
+tmp
+
+x <- cbind(x = tmp, y = rev(tmp))
+x
+```
+
+Now try `kmeans()` on this input data `x`\##
+
+```{r}
+k <- kmeans(x, centers = 2)
+k
+```
+
+to get to the results we can us `k$size` etc. to access each component result:
+
+```{r}
+k$size
+```
+
+Q. what "component" of your results object details cluster membership?
+
+```{r}
+k$cluster
+```
+
+Q what "component' of your results object details cluster centers?
+
+```{r}
+k$centers
+```
+
+Make a results figure of our data with points colored by cluser along with cluster centers
+
+```{r}
+plot(x, col = k$cluster)
+points(k$centers, col = "blue", pch = 15)
+```
+
+Run kmeans again and cluster into 4 clusters producing a results figure with points colored by cluster and and showing the cluster centers?
+
+```{r}
+k2 <- kmeans(x, centers = 4)
+k2
+k2$cluster
+k2$centers
+plot(x, col = k2$cluster)
+points(k2$centers, col = "red", pch = 15)
+```
+
+you need to tell K-means the number of clusters (i.e set `centers = 2`)!!
+
+Once approach is to try different values for `centers` and then pick the best one
+
+```{r}
+ans <- NULL
+
+for(i in 1:10) {
+  cat(i, "\n")
+km <- kmeans(x, centers = i)
+ans <- c(ans, km$tot.withinss)
+}
+```
+
+```{r}
+plot(ans, type = "o",
+     xlab = "Number of clusters",
+     ylab = "Total number of squares distance")
+```
+
+## Hierarchal Clustering
+
+the main function in "base" R for hieracrhal clustering is called `hclust()` this function dpes not take your "raw" data for clustering. you must fiorst build a "distance matrix" from your data and pass this as inout for `hclust()`
+
+```{r}
+d <- dist(x)
+hc <- hclust(d)
+hc
+plot(hc)
+abline(h=8, col = "red")
+```
+
+once we have our `hclust` object (our "tree" or "cluster dendogram") we can "cut" the tree to reveal the clustering patter
+
+```{r}
+cutree(hc, h =8)
+```
+
+you can use either `h =` or `k=` arguments to `cutree()`
+
+Q. make a plot of input data `x` with your clusters from `hclust()` (ie colored by cluster membership from cutting the tree)?
+
+```{r}
+grps <- cutree(hc, h =8)
+plot(x, col = grps)
+points(grps, col = "red", pch = 15)
+```
+
+## Principal Component Analaysis (PCA)
+
+lets look at some eating habits of folks from the UK to see if there are patterns and trends that have some regions being distinct frpm others.
+
+## Data import
+
+```{r}
+url <- "https://tinyurl.com/UK-foods"
+x <- read.csv(url)
+nrow(x)
+ncol(x)
+```
+
+Q1 How many rows and columns are in your new data frame named x? What R functions could you use to answer this questions? 
+
+rows = 17 columns = 5 preview the first 6 rows
+
+```{r}
+head(x)
+rownames(x) <- x[,1]
+x <- x[,-1]
+head(x)
+```
+
+```{r}
+dim(x)
+x <- read.csv(url, row.names = 1)
+head(x)
+```
+
+Q2. Which approach to solving the ‘row-names problem’ mentioned above do you prefer and why? Is one approach more robust than another under certain circumstances?
+
+the second one because it is more compact and concise
+
+```{r}
+barplot(as.matrix(x), beside=T, col=rainbow(nrow(x)))
+```
+
+Changing what optional argument in the above barplot() function results in the following plot? changing beside to beside =F
+
+```{r}
+barplot(as.matrix(x), beside=F, col=rainbow(nrow(x)))
+```
+
+time to tidy our data
+
+```{r}
+library(tidyr)
+
+x_long <- x |> 
+  tibble :: rownames_to_column("Food") |> 
+          pivot_longer(cols = -Food, 
+                       names_to = "Country", 
+                       values_to = "Consumption")
+dim(x_long)
+
+head(x_long)
+```
+
+```{r}
+library(ggplot2)
+ggplot(x_long) +
+  aes(x = Country, y = Consumption, fill = Food) +
+  geom_col(position = "dodge") +
+  theme_bw()
+```
+
+Q4: Changing what optional argument in the above ggplot() code results in a stacked barplot figure? 
+
+changing position = "dodge" to "stack" would change to stacked barplot figure
+
+```{r}
+ggplot(x_long) +
+  aes(x = Country, y = Consumption, fill = Food) +
+  geom_col(position = "stack" ) +
+  theme_bw()
+```
+
+## Pairs plots and heatmaps
+
+**Key-point!** Even relatively small datasets can prove challenging to interpret Given that it is quite difficult to make sense of even this relatively small data set. Hopefully, we can clearly see that a powerful analytical method is absolutely necessary if we wish to observe trends and patterns in larger datasets.
+
+```{r}
+pairs(x, col=rainbow(nrow(x)), pch=16)
+#heatmap is another visual rep of data
+```
+
+Q5: We can use the pairs() function to generate all pairwise plots for our countries. Can you make sense of the following code and resulting figure? What does it mean if a given point lies on the diagonal for a given plot?
+
+each point represents a food item, and its position shows how much of that food is consumed in the two countries being compared. If a point lies on the diagonal (y = x), it means both countries consume the same amount of that food. Points farther from the diagonal indicate greater differences in consumption between the two countries.
+
+```{r}
+library(pheatmap)
+pheatmap(as.matrix(x))
+```
+Q6. Based on the pairs and heatmap figures, which countries cluster together and what does this suggest about their food consumption patterns? Can you easily tell what the main differences between N. Ireland and the other countries of the UK in terms of this data-set?
+
+England, Wales, and Scotland cluster closely together, suggesting they have similar food consumption patterns. Northern Ireland appears more distinct, indicating differences in its dietary habits.
+
+
+**PCA**
+
+the main function in "base" R for PCA is called `prcomp()`
+
+this function will require the transpose of our dataset
+
+```{r}
+pca <- prcomp(  t(x)  )
+pca
+```
+
+we can see how well our PCA results are doing in terms of the *variance captured* from the original data in each PC
+
+```{r}
+summary(pca)
+```
+
+we can see what is in my `pca` result object by:
+
+```{r}
+attributes(pca)
+```
+
+of these `pca$x` is our main result. We can use it to make a results figure often called a PCA plot or score-plot
+
+```{r}
+pca$x
+```
+
+```{r}
+ggplot(pca$x) +
+  aes(PC1, PC2) +
+  geom_point(col = c("orange", "red", "blue", "darkgreen"))
+```
+
+A "loadings" plot can show us how the original dimensions/variables contribute to our new PC axis. This is detailed in the `pca$rotation` component of our result objective:
+
+```{r}
+pca$rotation
+```
+
+```{r}
+v <- round(pca$sdev^2/sum(pca$sdev^2) * 100)
+v
+
+z <- summary(pca)
+z$importance
+```
+
+```{r}
+variance_df <- data.frame(
+  PC = factor(paste0("PC", 1:length(v)), levels = paste0("PC", 1:length(v))),
+  Variance = v
+)
+
+ggplot(variance_df) +
+  aes(x = PC, y = Variance) +
+  geom_col(fill = "steelblue") +
+  xlab("Principal Component") +
+  ylab("Percent Variation") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 0))
+```
+
+
+
+
+
+```{r}
+ggplot(pca$rotation) + 
+  aes(PC1, row.names(pca$rotation)) +
+  geom_col()
+```
+
+Q9: Generate a similar ‘loadings plot’ for PC2. What two food groups feature prominantely and what does PC2 maninly tell us about?
+
+
+## PCA of RNA seq data
+```{r}
+url2 <- "https://tinyurl.com/expression-CSV"
+rna.data <- read.csv(url2, row.names=1)
+head(rna.data)
+dim(rna.data)
+```
+Q10: How many genes and samples are in this data set? How many PCs do you think it will take to have a useful overview of this data set (see below)?
+ 100 genes and 10 samples
+
+
+```{r}
+## Again we have to take the transpose of our data 
+pca <- prcomp(t(rna.data), scale=TRUE)
+
+# Create data frame for plotting
+df <- as.data.frame(pca$x)
+df$Sample <- rownames(df)
+
+## Plot with ggplot
+ggplot(df) +
+  aes(x = PC1, y = PC2, label = Sample) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.5, size = 3) +
+  xlab("PC1") +
+  ylab("PC2") +
+  theme_bw()
+```
+
+```{r}
+summary(pca)
+```
+```{r}
+# Calculate variance explained
+pca.var <- pca$sdev^2
+pca.var.per <- round(pca.var/sum(pca.var)*100, 1)
+
+# Create scree plot data
+scree_df <- data.frame(
+  PC = factor(paste0("PC", 1:10), levels = paste0("PC", 1:10)),
+  Variance = pca.var[1:10]
+)
+
+ggplot(scree_df) +
+  aes(x = PC, y = Variance) +
+  geom_col(fill = "steelblue") +
+  ggtitle("Quick scree plot") +
+  xlab("Principal Component") +
+  ylab("Variance") +
+  theme_bw()
+```
+```{r}
+pca.var.per
+```
+
+```{r}
+# Create percent variance scree plot
+scree_pct_df <- data.frame(
+  PC = factor(paste0("PC", 1:10), levels = paste0("PC", 1:10)),
+  PercentVariation = pca.var.per[1:10]
+)
+
+ggplot(scree_pct_df) +
+  aes(x = PC, y = PercentVariation) +
+  geom_col(fill = "steelblue") +
+  ggtitle("Scree Plot") +
+  xlab("Principal Component") +
+  ylab("Percent Variation") +
+  theme_bw()
+
+```
+
+```{r}
+colvec <- colnames(rna.data)
+colvec[grep("wt", colvec)] <- "red"
+colvec[grep("ko", colvec)] <- "blue"
+
+# Add condition to data frame
+df$condition <- substr(df$Sample, 1, 2)
+df$color <- colvec
+
+ggplot(df) +
+  aes(x = PC1, y = PC2, color = color, label = Sample) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.5, hjust = 0.5, show.legend = FALSE) +
+  scale_color_identity() +
+  xlab(paste0("PC1 (", pca.var.per[1], "%)")) +
+  ylab(paste0("PC2 (", pca.var.per[2], "%)")) +
+  theme_bw()
+```
+
+```{r}
+loading_scores <- pca$rotation[,1]
+
+## Find the top 10 measurements (genes) that contribute
+## most to PC1 in either direction (+ or -)
+gene_scores <- abs(loading_scores) 
+gene_score_ranked <- sort(gene_scores, decreasing=TRUE)
+
+## show the names of the top 10 genes
+top_10_genes <- names(gene_score_ranked[1:10])
+top_10_genes 
+```
+
+
+
+
