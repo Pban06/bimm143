@@ -1,0 +1,321 @@
+---
+title: "Pertussi Project"
+author: "Pooja Banerjee A18212262"
+format: pdf
+editor: visual
+---
+
+## 1. Investigating pertussis cases by year
+
+Q1)
+
+
+```{r}
+cdc <- read.csv("pertussis.csv")
+
+head(cdc)
+colnames(cdc)
+```
+
+```{r}
+library(ggplot2)
+
+cdc$Cases <- as.numeric(gsub(",", "", cdc$Cases))
+
+ggplot(cdc, aes(x = Year, y = Cases)) +
+  geom_line() +
+  geom_point() +
+  geom_vline(xintercept = 1946,
+             color = "blue",
+             linetype = "dashed") +
+  labs(title = "Pertussis Cases by Year (1922-2025)",
+       x = "Year",
+       y = "Number of cases") +
+  scale_y_continuous(labels = scales::comma) +
+  theme_gray()
+```
+
+
+
+## 2. A tale of two vaccines
+
+Q2)
+
+```{r}
+ggplot(cdc) +
+  aes(x = Year, y = Cases) +
+  geom_line() +
+  geom_point() +
+  geom_vline(xintercept = 1946,
+             color = "blue",
+             linetype = "dashed") +
+  geom_vline(xintercept = 1992,
+             color = "red",
+             linetype = "dashed") +
+  geom_vline(xintercept = 2005,
+             color = "darkgreen",
+             linetype = "dashed") +
+    geom_text(x = 1947, y = 270000,
+            label = "wP (1946)", color = "blue",
+            hjust = 0) +
+  geom_text(x = 1993, y = 270000,
+            label = "aP (1992)", color = "red",
+            hjust = 0) +
+  geom_text(x = 2006, y = 270000,
+            label = "aP (2005)", color = "darkgreen",
+            hjust = 0) +
+  labs(title = "Pertussis Cases by Year (1922-2025)",
+       x = "Year",
+       y = "Number of cases") +
+  scale_y_continuous(labels = scales::label_comma())
+```
+
+
+Q3)
+The introduction of the acellular pertussis vaccine in 1992 slowed down the number of cases by a lot compared to the whole-cell pertussis vacicne which still showed a few spikes after. One possible explanation is that the acellular vaccine provides shorter-lasting immunity compared to the original whole-cell pertussis (wP) vaccine. As immunity wanes over time, individuals may become more susceptible to infection and transmission. 
+
+## 3. Exploring CMI-PB data
+
+```{r}
+library(jsonlite)
+subject <- read_json("https://www.cmi-pb.org/api/subject", simplifyVector = TRUE) 
+head(subject, 3)
+```
+
+```{r}
+table(subject$infancy_vac)
+```
+
+
+Q4)
+
+87 aP and 85 wP infancy vaccinated subjects
+
+
+
+```{r}
+table(subject$biological_sex)
+```
+
+Q5)
+
+112 female subjects and 60 male subjects
+
+```{r}
+table(subject$race, subject$biological_sex)
+```
+
+Q6)
+American Indian/Alaska Native = 1
+Asian  = 44
+Black or African American  = 5
+More Than One Race = 19
+Native Hawaiian or Other Pacific Islander = 2
+Unknown or Not Reported  = 21
+White = 80
+
+```{r}
+library(lubridate)
+```
+
+```{r}
+today()
+```
+
+```{r}
+today() - ymd("2000-01-01")
+```
+
+```{r}
+time_length( today() - ymd("2000-01-01"),  "years")
+```
+
+
+Q7)
+
+```{r}
+subject$age <- today() - ymd(subject$year_of_birth)
+```
+
+```{r}
+library(dplyr)
+
+ap <- subject |> filter(infancy_vac == "aP")
+
+round(summary(time_length(ap$age, "years")))
+```
+
+```{r}
+# wP
+wp <- subject |> filter(infancy_vac == "wP")
+
+round(summary(time_length(wp$age, "years")))
+```
+```{r}
+t.test(time_length(wp$age, "years"),
+       time_length(ap$age, "years"))
+```
+```{r}
+mean(time_length(wp$age, "years"), na.rm = TRUE)
+```
+i) average age of wP individuals was 37
+ii) average age of aP was approx. 29
+iii) accoridng to t test yes there is a statistcial difference in the age difference of aP and wP individuals
+
+Q8)
+30, 51, 33, 28, 25, 28
+
+```{r}
+int <- ymd(subject$date_of_boost) - ymd(subject$year_of_birth)
+age_at_boost <- time_length(int, "year")
+head(age_at_boost)
+```
+
+Q9)
+
+```{r}
+ggplot(subject) +
+  aes(time_length(age, "year"),
+      fill=as.factor(infancy_vac)) +
+  geom_histogram(show.legend=FALSE) +
+  facet_wrap(vars(infancy_vac), nrow=2) +
+  xlab("Age in years")
+```
+ YES clealry different using graphs but also t.test supports the statsitically significant difference.
+ 
+```{r}
+# Or use wilcox.test() 
+x <- t.test(time_length( wp$age, "years" ),
+       time_length( ap$age, "years" ))
+
+x$p.value
+```
+ 
+
+```{r}
+library(jsonlite)
+
+specimen <- read_json("https://www.cmi-pb.org/api/specimen",
+                      simplifyVector = TRUE)
+
+titer <- read_json("https://www.cmi-pb.org/api/plasma_ab_titer",
+                   simplifyVector = TRUE)
+```
+
+Q10) [1] 1503   14
+
+```{r}
+meta <- left_join(specimen, subject)
+dim(meta)
+head(meta)
+```
+
+Q11) [1] 52576    21
+
+```{r}
+abdata <- left_join(titer, meta)
+dim(abdata)
+```
+
+
+Q12)
+ IgE   IgG  IgG1  IgG2  IgG3 
+ 6698  5389 10117 10124 10124 
+ IgG4 
+10124 
+```{r}
+table(abdata$isotype)
+```
+
+## 4 Examine IgG ab titer levels
+
+```{r}
+igg <- abdata |> filter(isotype == "IgG")
+head(igg)
+```
+
+Q13)
+```{r}
+ggplot(igg) +
+  aes(MFI, antigen) +
+  geom_boxplot()
+```
+
+Q14)
+```{r}
+ggplot(igg) +
+  aes(MFI, antigen) +
+  geom_boxplot() +
+  xlim(0, 75) +
+  facet_wrap(vars(visit), nrow = 2)
+```
+
+Q15)
+
+```{r}
+igg |>
+  filter(antigen %in% c("FIM2/3", "OVA")) |>
+  filter(visit %in% c(1:8)) |>
+  ggplot() +
+    aes(x = MFI, 
+        y = antigen,
+        col = antigen) +
+  geom_boxplot(show.legend = FALSE) +
+  facet_wrap(vars(visit), nrow = 2) +
+  theme_bw()
+```
+
+Q16) FIM2/3 IgG antibody titers increase over time, while OVA titers remain relatively stable because OVA is not present in the vaccine. Other vaccine-associated antigens, such as PT, FHA, and PRN, are expected to follow a similar increasing trend because booster vaccination stimulates antigen-specific antibody production.
+
+Q17) yes
+
+## 5 Obatining CMI PB RNAseq data
+
+```{r}
+url <- "https://www.cmi-pb.org/api/v2/rnaseq?versioned_ensembl_gene_id=eq.ENSG00000211896.7"
+
+rna <- read_json(url, simplifyVector = TRUE) 
+```
+
+```{r}
+#meta <- inner_join(specimen, subject)
+ssrna <- inner_join(rna, meta)
+```
+
+Q18)
+```{r}
+ggplot(ssrna) +
+  aes(visit, tpm, group = subject_id) +
+  geom_point() +
+  geom_line(alpha = 0.2)
+```
+
+
+Q19) IGHG1 gene expression increases following booster vaccination, reaching its highest average expression at day 7 (1104.28 TPM) before generally declining
+
+```{r}
+ssrna |>
+  filter(planned_day_relative_to_boost < 100) |>
+  ggplot() +
+  aes(planned_day_relative_to_boost, tpm, group = subject_id) +
+  geom_point() +
+  geom_line(alpha = 0.2) +
+  labs(x = "Days Relative to Boost",
+       y = "Gene Expression (TPM)",
+       title = "IGHG1 Gene Expression Over Time")
+```
+
+```{r}
+ssrna |>
+  filter(planned_day_relative_to_boost < 100) |>
+  group_by(planned_day_relative_to_boost) |>
+  summarize(mean_tpm = mean(tpm, na.rm = TRUE)) |>
+  slice_max(mean_tpm, n = 1)
+```
+
+Q20) Yes the pattern in time matches the antibody titer data. The trends are similar because both gene expression and antibody titers increase following booster vaccination, but their peaks occur at different times. IGHG1 gene expression peaks first, around day 7, while antibody levels peak later.
+
+
+
+
+

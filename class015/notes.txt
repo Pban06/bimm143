@@ -1,0 +1,35 @@
+
+Nano is a simple text editor
+some key UNIX commands include:
+
+- pwd: Print working directory (where are we)
+- cd: Change directory (move around)
+- ls: list files in current dir
+- mkdir: make a new dir (new folder)
+- less: pager to display/read txt files (q to exit)
+- rm: ReMove delete
+
+>Q can you list out all pdf files in your downloads?
+
+ls ~/Downloads/*.pdf
+
+> Q Can I create a new dir in my ~/Downloads dir called pdfs
+
+mkdir ~/Downloads/pdfs
+
+>Q Can I move all my Downloads pdf files to my new pdfs dir (i.e tidy up all my pdfs)
+
+mv ~/Downloads/*.pdf ~/Downloads/pdfs/.
+
+Change the permission on our AWS keyfile:
+chmod 400 "/Users/poojaban/Downloads/bimm143_PB.pem" 
+
+save the keyfile to a shell variable $KEY
+KEY="/Users/poojaban/Downloads/bimm143_PB.pem" 
+
+SERVER="ubuntu@ec2-54-71-51-131.us-west-2.compute.amazonaws.com"
+
+connect to remote machine
+ssh -i $KEY $SERVER
+
+
