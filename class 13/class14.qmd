@@ -1,7 +1,7 @@
 ---
 title: "class 13"
 author: "Pooja Banerjee A18212262"
-format: pdf
+format: html
 editor: visual
 ---
 
@@ -35,7 +35,6 @@ head(colData)
 countData = read.csv(countFile, row.names=1)
 head(countData)
 ```
-
 
 Q1. completing code to remove the first column from `countData`
 
@@ -76,8 +75,7 @@ res = results(dds)
 summary(res)
 ```
 
-
-## Volcano Plot 
+## Volcano Plot
 
 ```{r}
 library(ggplot2)
@@ -148,7 +146,6 @@ head(res, 10)
 
 Q4. Finally for this section let's reorder these results by adjusted p-value and save them to a CSV file in your current project directory.
 
-
 ```{r}
 res = res[order(res$pvalue),]
 write.csv(res, file="deseq_results.csv")
@@ -213,14 +210,12 @@ keggresids = substr(keggrespathways, start=1, stop=8)
 keggresids
 ```
 
-
 ```{r}
 pathview(gene.data=foldchanges, pathway.id=keggresids, species="hsa")
 
 ```
 
-![](hsa04142.pathview.png)
-![](hsa04330.png)
+![](hsa04142.pathview.png) ![](hsa04330.png)
 
 ![](hsa04630.pathview.png)
 
@@ -252,7 +247,6 @@ pathview(gene.data=foldchanges,
 
 ![](hsa04110.pathview.png)
 
-
 ## Gene Ontology
 
 ```{r}
@@ -267,14 +261,12 @@ gobpres = gage(foldchanges, gsets=gobpsets)
 lapply(gobpres, head)
 ```
 
-
 ## Reactome analysis
 
 ```{r}
 sig_genes <- res[res$padj <= 0.05 & !is.na(res$padj), "symbol"]
 print(paste("Total number of significant genes:", length(sig_genes)))
 ```
-
 
 ```{r}
 write.table(sig_genes, file="significant_genes.txt", row.names=FALSE, col.names=FALSE, quote=FALSE)
@@ -284,8 +276,3 @@ write.table(sig_genes, file="significant_genes.txt", row.names=FALSE, col.names=
 Q: What pathway has the most significant “Entities p-value”? Do the most significant pathways listed match your previous KEGG results? What factors could cause differences between the two methods?
 
 Mitotic pathway is the most significant, but did not match many of the previous KEGG results. These differences may result from variations in pathway definitions, gene annotations, database coverage, and statistical methods used by KEGG and Reactome.
-
-
-
-
-

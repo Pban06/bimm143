@@ -1,7 +1,7 @@
 ---
 title: "class 13"
 author: "Pooja Banerjee"
-format: pdf
+format: html
 editor: visual
 ---
 
@@ -22,12 +22,10 @@ library(DESeq2)
 
 ## 3 Import countData and colData
 
-
 ```{r}
 counts <- read.csv("airway_scaledcounts.csv", row.names=1)
 metadata <- read.csv("airway_metadata.csv")
 ```
-
 
 ```{r}
 head(counts)
@@ -45,8 +43,7 @@ Q1. How many genes are in this dataset?
 nrow(counts)
 ```
 
-
-Q2. How many ‘control’ cell lines do we have? 
+Q2. How many ‘control’ cell lines do we have?
 
 4
 
@@ -65,7 +62,7 @@ control.mean <- rowSums( control.counts )/4
 head(control.mean)
 ```
 
-Q3. How would you make the above code in either approach more robust? Is there a function that could help here? 
+Q3. How would you make the above code in either approach more robust? Is there a function that could help here?
 
 using rowMeans
 
@@ -92,8 +89,6 @@ plot(control.mean, treated.mean,
      pch = 16,
      col = "black")
 ```
-
-
 
 Q5. b
 
@@ -136,8 +131,7 @@ down.ind <- mycounts$log2fc < (-2)
 
 ```
 
-
-Q8. Using the up.ind vector above can you determine how many up regulated genes we have at the greater than 2 fc level? 
+Q8. Using the up.ind vector above can you determine how many up regulated genes we have at the greater than 2 fc level?
 
 250
 
@@ -145,8 +139,7 @@ Q8. Using the up.ind vector above can you determine how many up regulated genes 
 paste("Up", sum(up.ind))
 ```
 
-
-Q9. Using the down.ind vector above can you determine how many down regulated genes we have at the greater than 2 fc level? 
+Q9. Using the down.ind vector above can you determine how many down regulated genes we have at the greater than 2 fc level?
 
 367
 
@@ -154,11 +147,9 @@ Q9. Using the down.ind vector above can you determine how many down regulated ge
 paste("Down", sum(down.ind))
 ```
 
-
 Q10. Do you trust these results? Why or why not?
 
 No, these results may be misleading because they are based only on fold change without considering statistical significance. A large fold change does not necessarily mean a gene is significantly differentially expressed. We need statistical tests, such as those performed by DESeq2, to determine whether the observed differences are significant.
-
 
 ## 5 Setting up for DESeq
 
@@ -261,7 +252,6 @@ res$symbol <- mapIds(org.Hs.eg.db,
 head(res)
 ```
 
-
 Q11. Run the mapIds() function two more times to add the Entrez ID and UniProt accession and GENENAME as new columns called `res$entrez`, `res$uniprot` and `res$genename`.
 
 ```{r}
@@ -282,7 +272,6 @@ res$uniprot <- mapIds(org.Hs.eg.db,
                       multiVals="first")
 head(res$uniprot)
 ```
-
 
 ```{r}
 res$genename <- mapIds(org.Hs.eg.db,
@@ -322,7 +311,6 @@ abline(v=c(-2,2), col="darkgray", lty=2)
 abline(h=-log(0.05), col="darkgray", lty=2)
 ```
 
-
 ```{r}
 mycols <- rep("gray", nrow(res))
 mycols[ abs(res$log2FoldChange) > 2 ]  <- "red" 
@@ -339,7 +327,6 @@ abline(v=c(-2,2), col="gray", lty=2)
 abline(h=-log(0.1), col="gray", lty=2)
 ```
 
-
 ```{r}
 
 library(EnhancedVolcano)
@@ -351,7 +338,3 @@ EnhancedVolcano(x,
     x = 'log2FoldChange',
     y = 'pvalue')
 ```
-
-
-
-

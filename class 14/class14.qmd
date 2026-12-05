@@ -1,7 +1,7 @@
 ---
 title: "class 13"
 author: "Pooja Banerjee A18212262"
-format: pdf
+format: html
 editor: visual
 ---
 
@@ -33,7 +33,7 @@ list.files()
 
 ```{r}
 #countData = read.csv(countFile, row.names=1)
-head(countData)
+#head(countData)
 ```
 
 Q1. completing code to remove the first column from `countData`
@@ -43,8 +43,8 @@ I added a -1 in the `[]`
 ```{r}
 # Note we need to remove the odd first $length col
 
-countData <- as.matrix(countData[,-1])
-head(countData)
+#countData <- as.matrix(countData[,-1])
+#head(countData)
 ```
 
 Q2. Complete the code below to filter `countData` to exclude genes (i.e. rows) where we have 0 read count across all samples (i.e. columns).
@@ -54,7 +54,7 @@ Tip: What will `rowSums()` of countData return and how could you use it in this 
 ```{r}
 # Filter count data where you have 0 read count across all samples.
 countData = countData[rowSums(countData) > 0, ]
-head(countData)
+#head(countData)
 ```
 
 ## Running DESeq2
@@ -141,7 +141,7 @@ res$name =   mapIds(org.Hs.eg.db,
                     column= "GENENAME",
                     multiVals="first")
 
-head(res, 10)
+#head(res, 10)
 ```
 
 Q4. Finally for this section let's reorder these results by adjusted p-value and save them to a CSV file in your current project directory.
@@ -168,13 +168,13 @@ data(sigmet.idx.hs)
 kegg.sets.hs = kegg.sets.hs[sigmet.idx.hs]
 
 # Examine the first 3 pathways
-head(kegg.sets.hs, 3)
+#head(kegg.sets.hs, 3)
 ```
 
 ```{r}
 foldchanges = res$log2FoldChange
 names(foldchanges) = res$entrez
-head(foldchanges)
+#head(foldchanges)
 ```
 
 ```{r}
@@ -185,7 +185,7 @@ attributes(keggres)
 ```
 
 ```{r}
-head(keggres$less)
+#head(keggres$less)
 ```
 
 ```{r}

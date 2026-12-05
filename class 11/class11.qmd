@@ -1,14 +1,16 @@
 ---
 title: "class 11"
 author: "Pooja Banerjee"
-format: pdf
+format: html
 editor: visual
 ---
+
 ## 5 The EBI AlphaFold database
 
 ```{r}
 knitr::include_graphics(("/Users/poojaban/Desktop/BIMM 143/class 11/Q5 ss.png"))
 ```
+
 ## 6 Generating your own structure predictions
 
 i followed the intructions and used colab to get 5 ranks of my protein
@@ -16,7 +18,6 @@ i followed the intructions and used colab to get 5 ranks of my protein
 ```{r}
 knitr::include_graphics(("/Users/poojaban/Desktop/BIMM 143/class 11/ss Q6.png"))
 ```
-
 
 ## 7 Interpreting results
 
@@ -32,11 +33,9 @@ the loops are the most variable
 knitr::include_graphics(("/Users/poojaban/Desktop/BIMM 143/class 11/HIV pic 1.png"))
 ```
 
-
 ```{r}
 knitr::include_graphics("/Users/poojaban/Desktop/BIMM 143/class 11/HIV_pic_2.png")
 ```
-
 
 ## 8 Custom analysis of resulting models
 
@@ -82,10 +81,10 @@ rownames(rd) <- paste0("m",1:5)
 pheatmap(rd)
 ```
 
-
 ```{r}
 pdb <- read.pdb("1hsg")
 ```
+
 optional 2ndary structure
 
 ```{r}
@@ -96,7 +95,6 @@ points(pdbs$b[4,], typ="l", col="darkgreen")
 points(pdbs$b[5,], typ="l", col="orange")
 abline(v=100, col="gray")
 ```
-
 
 ```{r}
 core <- core.find(pdbs)
@@ -110,6 +108,7 @@ core.inds <- print(core, vol = 0.5)
 xyz <- pdbfit(pdbs,core.inds,outpath = "corefit_structures")
 xyz
 ```
+
 ```{r}
 knitr::include_graphics(("/Users/poojaban/Desktop/BIMM 143/class 11/HIVprotease1-5.png"))
 ```
@@ -139,10 +138,10 @@ pae5 <- read_json(pae_files[5],simplifyVector = TRUE)
 
 attributes(pae1)
 ```
+
 ```{r}
 head(pae1$plddt) 
 ```
-
 
 ```{r}
 pae1$max_pae
@@ -155,7 +154,6 @@ plot.dmat(pae1$pae,
           ylab="Residue Position (j)")
 ```
 
-
 ```{r}
 plot.dmat(pae5$pae, 
           xlab="Residue Position (i)",
@@ -164,7 +162,6 @@ plot.dmat(pae5$pae,
           zlim=c(0,30))
 ```
 
-
 ```{r}
 plot.dmat(pae1$pae, 
           xlab="Residue Position (i)",
@@ -172,7 +169,6 @@ plot.dmat(pae1$pae,
           grid.col = "black",
           zlim=c(0,30))
 ```
-
 
 resiude conservation from alignment file
 
@@ -225,6 +221,3 @@ table(m1.pdb$atom$chain)
 ```{r}
 knitr::include_graphics(("/Users/poojaban/Desktop/BIMM 143/class 11/M1_CONSERV.PDB.png"))
 ```
-
-
-
