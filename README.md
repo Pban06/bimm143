@@ -14,7 +14,7 @@ My classwork from [BIMM 143 at UCSD](https://bioboot.github.io/bimm143_F26/)
 - Class 14: [Hands-on with Git and GitHub](class14/class14)
 - Class 15: [Essential UNIX for bioinformatics](class015/class015)
 - Class 16: [Analyzing sequencing data in the cloud]()
-- Class 17: [Genome informatics (online class)]()
+- Class 17: [Genome informatics (online class)](class017/class017)
 - Class 19: [Mini Project: Investigating Pertussis Resurgence](pertussiproject/pertussiproject)
 
 
