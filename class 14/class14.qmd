@@ -7,7 +7,7 @@ editor: visual
 
 ```{r}
 #feature_counts<-read.csv("GSE37704_featurecounts.csv")
-meta_file <- read.csv("GSE37704_metadata.csv")
+#meta_file <- read.csv("GSE37704_metadata.csv")
 
 #install.packages("BiocManager", repos = "https://cloud.r-project.org")
 
@@ -21,12 +21,12 @@ library(DESeq2)
 getwd()
 list.files()
 
-metaFile <- "GSE37704_metadata.csv"
-countFile <- "GSE37704_featurecounts.csv"
+#metaFile <- "GSE37704_metadata.csv"
+#countFile <- "GSE37704_featurecounts.csv"
 
 # Import metadata and take a peek
-colData = read.csv(metaFile, row.names=1)
-head(colData)
+#colData = read.csv(metaFile, row.names=1)
+#head(colData)
 
 
 ```
